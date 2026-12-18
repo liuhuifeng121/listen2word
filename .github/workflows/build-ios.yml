@@ -1,0 +1,58 @@
+name: Build iOS IPA (unsigned)
+
+# push 到 main 时自动编译；也支持在 Actions 页手动触发
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write   # 允许创建 Release 上传 IPA
+
+jobs:
+  build:
+    runs-on: macos-14   # GitHub 免费提供的云端 Mac（公开仓库免费）
+
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 安装 XcodeGen 并生成 Xcode 工程
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: 编译（不签名，签名在 Windows 上由 Sideloadly 完成）
+        run: |
+          xcodebuild -project Listen2Word.xcodeproj \
+            -scheme Listen2Word \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: 打包为 IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Listen2Word.app Payload/
+          zip -r Listen2Word-unsigned.ipa Payload
+
+      - name: 上传构建产物（Artifact，保留 30 天）
+        uses: actions/upload-artifact@v4
+        with:
+          name: Listen2Word-ipa
+          path: Listen2Word-unsigned.ipa
+          retention-days: 30
+
+      - name: 发布到 Release（免登录可直接下载）
+        run: |
+          gh release create "build-${GITHUB_SHA::7}" \
+            Listen2Word-unsigned.ipa \
+            --title "听写 Lite 构建 ${GITHUB_SHA::7}" \
+            --notes "未签名 IPA：用 Windows 上的 Sideloadly 签名后安装，步骤见仓库 docs/无Mac安装指南.md" \
+            --latest
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

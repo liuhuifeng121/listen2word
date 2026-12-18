@@ -1,0 +1,23 @@
+# XcodeGen 配置：在 Mac 上执行 `xcodegen generate` 即可生成 Listen2Word.xcodeproj
+name: Listen2Word
+options:
+  bundleIdPrefix: com.listen2word
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  Listen2Word:
+    type: application
+    platform: iOS
+    sources:
+      - path: Listen2Word
+    settings:
+      base:
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "用于采集通话/语音聊天中的声音并转写为文字。音频仅保存在本机。"
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "将采集到的音频实时识别为文字。优先在设备本地完成识别，不上传您的对话内容。"
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: true
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: true
+        INFOPLIST_KEY_UILaunchScreen_Generation: true
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"   # 仅 iPhone
+        CODE_SIGN_STYLE: Automatic
