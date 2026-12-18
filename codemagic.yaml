@@ -1,0 +1,36 @@
+# Codemagic 云编译配置（https://codemagic.io）
+# 免费额度 500 分钟/月，macOS 云机可编译 iOS。
+# 使用方法见 docs/无Mac安装指南.md 的「路线 B：Codemagic」一节。
+workflows:
+  listen2word-build:
+    name: Listen2Word Build
+    max_build_duration: 20
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen & generate project
+        script: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build (unsigned, signing done later via Sideloadly on Windows)
+        script: |
+          xcodebuild -project Listen2Word.xcodeproj \
+            -scheme Listen2Word \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+      - name: Package IPA
+        script: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Listen2Word.app Payload/
+          zip -r Listen2Word-unsigned.ipa Payload
+    artifacts:
+      - Listen2Word-unsigned.ipa
+    publishing:
+      email:
+        recipients:
+          - your-email@example.com   # 构建完成后改成你的邮箱

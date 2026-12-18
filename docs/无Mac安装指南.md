@@ -81,6 +81,24 @@ git push -u origin main
 
 ---
 
+## 路线 B：Codemagic 云编译（GitHub Actions 被风控时的替代方案）
+
+> 背景说明：新注册/低活跃的 GitHub 账号，其 Actions 作业可能被滥用检测自动拦截
+> （表现为所有 workflow 无论 ubuntu 还是 macOS 都在启动 1 秒内 conclusion=cancelled，
+> 无任何日志）。官方解决方式是给 GitHub 支持提交工单；等不及就用 Codemagic。
+
+1. 打开 [codemagic.io](https://codemagic.io)，点 **Sign up with GitHub**（直接用 GitHub 账号登录）；
+2. 授权后进入 Applications → **Add application** → 选 `listen2word` 仓库 → 项目类型选 **SwiftUI / iOS**；
+3. Workflow 选择配置文件里的 **listen2word-build**（已由 `codemagic.yaml` 定义好）；
+4. 点 **Start build**，等待约 10~15 分钟；
+5. 构建完成后在该次构建的 **Artifacts** 里下载 `Listen2Word-unsigned.ipa`；
+6. 之后与路线 A 相同：Sideloadly 签名 → 安装 → 信任。
+
+> 注意：Codemagic 免费额度为每月 500 分钟（macOS 云机），本工程单次构建约消耗 10~15 分钟，
+> 完全够用。首次使用记得把 `codemagic.yaml` 里的 `your-email@example.com` 改成自己的邮箱以接收构建通知。
+
+---
+
 ## 完全不想碰编译？其他路线对比
 
 | 路线 | 成本 | 说明 |
